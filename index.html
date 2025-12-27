@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+
+<!-- MOBİL TAM EKRAN -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4caf50">
+
+<title>Matematik Oyunu</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  text-align:center;
+  background:linear-gradient(#a8e063,#56ab2f);
+  min-height:100vh;
+  color:#222;
+}
+.hidden{display:none}
+button{
+  padding:14px;
+  font-size:18px;
+  margin:8px;
+  border:none;
+  border-radius:14px;
+  cursor:pointer;
+}
+.unlocked{background:#2e7d32;color:white}
+.locked{background:#aaa;color:#444}
+input{
+  font-size:22px;
+  padding:8px;
+  border-radius:10px;
+  border:1px solid #777;
+}
+#game{
+  animation:fade .4s;
+}
+@keyframes fade{
+  from{opacity:0}
+  to{opacity:1}
+}
+@media (max-width:600px){
+  h1{font-size:26px}
+  h2{font-size:20px}
+  button{width:90%;font-size:20px}
+  input{width:80%}
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧠 Matematik Oyunu</h1>
+
+<div id="menu">
+  <h2>Aşamalar</h2>
+  <button id="s1" class="unlocked" onclick="startStage(1)">➕➖ Kolay</button>
+  <button id="s2" class="locked">🔒 Orta</button>
+  <button id="s3" class="locked">🔒 Çarpım</button>
+  <button id="s4" class="locked">🔒 Karışık</button>
+</div>
+
+<div id="game" class="hidden">
+  <h2 id="stageTitle"></h2>
+  <h1 id="question"></h1>
+  <input id="answer" type="number" inputmode="numeric">
+  <br><br>
+  <button onclick="check()">Kontrol Et</button>
+  <p id="feedback"></p>
+  <p>Doğru: <span id="correct">0</span> / 10</p>
+</div>
+
+<div id="win" class="hidden">
+  <h1>🎉 Tebrikler!</h1>
+  <p>Aşama tamamlandı</p>
+</div>
+
+<!-- SESLER -->
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/10/03/audio_946b63c7c7.mp3">
+</audio>
+<audio id="ok">
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_64b6c0bfc0.mp3">
+</audio>
+<audio id="bad">
+  <source src="https://cdn.pixabay.com/audio/2022/03/10/audio_87b6a60c42.mp3">
+</audio>
+
+<script>
+let stage=1, correct=0, unlocked=1;
+let a,b,op,answer;
+
+function startStage(s){
+  stage=s;
+  correct=0;
+  document.getElementById("correct").innerText=0;
+  document.getElementById("menu").classList.add("hidden");
+  document.getElementById("win").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+
+  let music=document.getElementById("music");
+  music.volume=0.4;
+  music.play().catch(()=>{});
+
+  let title="";
+  if(stage===1) title="➕➖ Kolay (2 basamak)";
+  if(stage===2) title="➕➖ Orta (2 basamak)";
+  if(stage===3) title="✖️➗ Çarpım Tablosu";
+  if(stage===4) title="🔀 Karışık";
+
+  document.getElementById("stageTitle").innerText=title;
+  newQuestion();
+}
+
+function newQuestion(){
+  document.getElementById("feedback").innerText="";
+  document.getElementById("answer").value="";
+
+  if(stage===1 || stage===2){
+    a=random(10,99);
+    b=random(10,99);
+    op=Math.random()<0.5?"+":"-";
+    if(op==="-"){
+      if(b>a){ let t=a; a=b; b=t; }
+      answer=a-b;
+    }else{
+      answer=a+b;
+    }
+  }else{
+    a=random(1,10);
+    b=random(1,10);
+    op=Math.random()<0.5?"*":"/";
+    if(op==="/"){
+      a=a*b;
+      answer=a/b;
+    }else{
+      answer=a*b;
+    }
+  }
+  document.getElementById("question").innerText=`${a} ${op} ${b} = ?`;
+}
+
+function check(){
+  let val=Number(document.getElementById("answer").value);
+  if(val===answer){
+    document.getElementById("ok").play();
+    correct++;
+    document.getElementById("correct").innerText=correct;
+    document.getElementById("feedback").innerText="✅ Doğru!";
+    if(correct>=10){
+      finishStage();
+      return;
+    }
+    setTimeout(newQuestion,500);
+  }else{
+    document.getElementById("bad").play();
+    document.getElementById("feedback").innerText="❌ Tekrar dene";
+  }
+}
+
+function finishStage(){
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("win").classList.remove("hidden");
+
+  if(unlocked<stage+1 && stage<4){
+    unlocked=stage+1;
+    let btn=document.getElementById("s"+unlocked);
+    btn.className="unlocked";
+    btn.innerText=btn.innerText.replace("🔒","");
+    btn.onclick=()=>startStage(unlocked);
+  }
+
+  if(stage<4){
+    setTimeout(()=>startStage(stage+1),2000);
+  }else{
+    setTimeout(()=>{
+      alert("🏆 Oyun Bitti!");
+      location.reload();
+    },2000);
+  }
+}
+
+function random(min,max){
+  return Math.floor(Math.random()*(max-min+1))+min;
+}
+</script>
+
+</body>
+</html>
